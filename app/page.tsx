@@ -32,7 +32,7 @@ const colors = {
   textSecondary: "#8b949e",
   textMuted: "#484f58",
   
-  accent: "#2f81f7", // electric blue
+  accent: "#2f81f7",
   accentLight: "#58a6ff",
   accentDark: "#1f6feb",
   
@@ -141,7 +141,6 @@ export default function ForexJournal() {
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        // Migrate old trades without status
         const migrated = parsed.map((t: Trade) => ({
           ...t,
           status: t.status || (t.outcome ? "completed" : "pending"),
@@ -201,6 +200,7 @@ export default function ForexJournal() {
       <div
         style={{
           minHeight: "100vh",
+          minHeight: "100dvh",
           background: colors.bgDark,
           display: "flex",
           alignItems: "center",
@@ -227,79 +227,94 @@ export default function ForexJournal() {
     <div
       style={{
         minHeight: "100vh",
+        minHeight: "100dvh",
         background: colors.bgDark,
         color: colors.textPrimary,
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-        padding: "0 0 80px",
+        paddingBottom: "env(safe-area-inset-bottom, 20px)",
+        WebkitTapHighlightColor: "transparent",
       }}
     >
-      {/* Header */}
+      {/* Header - sticky for easy access */}
       <div
         style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 100,
           borderBottom: `1px solid ${colors.border}`,
-          padding: "24px 24px 20px",
+          padding: "max(env(safe-area-inset-top, 16px), 16px) 20px 16px",
           display: "flex",
           alignItems: "flex-end",
           justifyContent: "space-between",
-          background: `linear-gradient(180deg, ${colors.bgCard} 0%, ${colors.bgDark} 100%)`,
+          background: colors.bgDark,
+          backdropFilter: "blur(10px)",
         }}
       >
         <div>
           <div
             style={{
-              fontSize: 11,
+              fontSize: 10,
               letterSpacing: 3,
               color: colors.accent,
               textTransform: "uppercase",
-              marginBottom: 6,
+              marginBottom: 4,
               fontWeight: 600,
             }}
           >
             SMC Trader
           </div>
-          <div style={{ fontSize: 28, fontWeight: 700, color: colors.textPrimary, letterSpacing: -0.5 }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: colors.textPrimary, letterSpacing: -0.5 }}>
             Trading Journal
           </div>
         </div>
-        <div style={{ display: "flex", gap: 12 }}>
+        <div style={{ display: "flex", gap: 8 }}>
           {pendingTrades.length > 0 && (
             <div
               style={{
-                fontSize: 13,
+                fontSize: 12,
                 color: colors.pending,
                 fontWeight: 500,
                 background: colors.pendingBg,
-                padding: "6px 12px",
+                padding: "6px 10px",
                 borderRadius: 6,
                 border: `1px solid ${colors.pending}40`,
               }}
             >
-              <span style={{ fontWeight: 700 }}>{pendingTrades.length}</span> pending
+              <span style={{ fontWeight: 700 }}>{pendingTrades.length}</span> open
             </div>
           )}
           <div
             style={{
-              fontSize: 13,
+              fontSize: 12,
               color: colors.textSecondary,
               fontWeight: 500,
               background: colors.bgCard,
-              padding: "6px 12px",
+              padding: "6px 10px",
               borderRadius: 6,
               border: `1px solid ${colors.border}`,
             }}
           >
-            <span style={{ color: colors.accentLight, fontWeight: 700 }}>{completedTrades.length}</span> completed
+            <span style={{ color: colors.accentLight, fontWeight: 700 }}>{completedTrades.length}</span> done
           </div>
         </div>
       </div>
 
-      {/* Nav */}
-      <div style={{ display: "flex", borderBottom: `1px solid ${colors.border}`, background: colors.bgCard }}>
+      {/* Nav - larger touch targets */}
+      <div 
+        style={{ 
+          display: "flex", 
+          borderBottom: `1px solid ${colors.border}`, 
+          background: colors.bgCard,
+          position: "sticky",
+          top: "calc(env(safe-area-inset-top, 16px) + 76px)",
+          zIndex: 99,
+        }}
+      >
         {(
           [
             ["log", "Journal"],
-            ["new", isEditing ? "Close Trade" : "+ New Trade"],
-            ["weekly", "Weekly Stats"],
+            ["new", isEditing ? "Close Trade" : "+ New"],
+            ["weekly", "Stats"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -310,17 +325,19 @@ export default function ForexJournal() {
             }}
             style={{
               flex: 1,
-              padding: "14px 0",
+              padding: "16px 0",
+              minHeight: 52,
               background: view === key ? colors.bgDark : "transparent",
               border: "none",
               borderBottom: view === key ? `3px solid ${key === "new" && isEditing ? colors.pending : colors.accent}` : "3px solid transparent",
               color: view === key ? (key === "new" && isEditing ? colors.pending : colors.accentLight) : colors.textSecondary,
-              fontSize: 12,
-              letterSpacing: 1.5,
+              fontSize: 13,
+              letterSpacing: 1,
               textTransform: "uppercase",
               cursor: "pointer",
               transition: "all 0.2s",
               fontWeight: 600,
+              WebkitTapHighlightColor: "transparent",
             }}
           >
             {label}
@@ -328,35 +345,37 @@ export default function ForexJournal() {
         ))}
       </div>
 
-      <div style={{ padding: "24px 20px", maxWidth: 680, margin: "0 auto" }}>
+      <div style={{ padding: "20px 16px 100px", maxWidth: 680, margin: "0 auto" }}>
         {/* NEW TRADE FORM */}
         {view === "new" && (
           <div>
             {isEditing ? (
               <>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
                   <div
                     style={{
-                      fontSize: 13,
+                      fontSize: 12,
                       color: colors.pending,
                       letterSpacing: 2,
                       textTransform: "uppercase",
                       fontWeight: 600,
                     }}
                   >
-                    Close Trade - Post-Trade Entry
+                    Close Trade
                   </div>
                   <button
                     onClick={cancelEdit}
                     style={{
-                      padding: "6px 12px",
+                      padding: "10px 16px",
+                      minHeight: 44,
                       background: "transparent",
                       border: `1px solid ${colors.border}`,
-                      borderRadius: 6,
+                      borderRadius: 8,
                       color: colors.textSecondary,
-                      fontSize: 11,
+                      fontSize: 13,
                       cursor: "pointer",
                       fontWeight: 500,
+                      WebkitTapHighlightColor: "transparent",
                     }}
                   >
                     Cancel
@@ -368,29 +387,29 @@ export default function ForexJournal() {
                   style={{
                     background: colors.bgCard,
                     border: `1px solid ${colors.border}`,
-                    borderRadius: 10,
-                    padding: "16px 18px",
+                    borderRadius: 12,
+                    padding: "16px",
                     marginBottom: 24,
                   }}
                 >
-                  <div style={{ fontSize: 11, color: colors.textMuted, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12, fontWeight: 600 }}>
+                  <div style={{ fontSize: 10, color: colors.textMuted, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12, fontWeight: 600 }}>
                     Pre-Trade Info
                   </div>
-                  <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                     <div>
-                      <span style={{ color: colors.textMuted, fontSize: 12 }}>Date: </span>
+                      <span style={{ color: colors.textMuted, fontSize: 11 }}>Date: </span>
                       <span style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>{form.date}</span>
                     </div>
                     <div>
-                      <span style={{ color: colors.textMuted, fontSize: 12 }}>Pair: </span>
+                      <span style={{ color: colors.textMuted, fontSize: 11 }}>Pair: </span>
                       <span style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>{form.pair}</span>
                     </div>
                     <div>
-                      <span style={{ color: colors.textMuted, fontSize: 12 }}>Session: </span>
+                      <span style={{ color: colors.textMuted, fontSize: 11 }}>Session: </span>
                       <span style={{ color: colors.textPrimary, fontSize: 14, fontWeight: 600 }}>{form.session}</span>
                     </div>
                     <div>
-                      <span style={{ color: colors.textMuted, fontSize: 12 }}>Checklist: </span>
+                      <span style={{ color: colors.textMuted, fontSize: 11 }}>Checklist: </span>
                       <span style={{ color: form.checklist.every(Boolean) ? colors.success : colors.orange, fontSize: 14, fontWeight: 600 }}>
                         {form.checklist.filter(Boolean).length}/10
                       </span>
@@ -412,59 +431,63 @@ export default function ForexJournal() {
                   Post-Trade Results
                 </div>
 
-                {/* Outcome */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
-                  <div>
-                    <Label>Outcome *</Label>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      {OUTCOMES.map((o) => (
-                        <button
-                          key={o}
-                          onClick={() => setForm({ ...form, outcome: o })}
-                          style={{
-                            flex: 1,
-                            padding: "10px 0",
-                            border: "2px solid",
-                            borderColor:
-                              form.outcome === o
-                                ? o === "Win"
-                                  ? colors.success
-                                  : o === "Loss"
-                                    ? colors.danger
-                                    : colors.warning
-                                : colors.border,
-                            borderRadius: 8,
-                            background:
-                              form.outcome === o
-                                ? o === "Win"
-                                  ? colors.successBg
-                                  : o === "Loss"
-                                    ? colors.dangerBg
-                                    : colors.warningBg
-                                : "transparent",
-                            color:
-                              form.outcome === o
-                                ? o === "Win"
-                                  ? colors.success
-                                  : o === "Loss"
-                                    ? colors.danger
-                                    : colors.warning
-                                : colors.textSecondary,
-                            fontSize: 12,
-                            cursor: "pointer",
-                            fontWeight: 600,
-                            transition: "all 0.15s",
-                          }}
-                        >
-                          {o}
-                        </button>
-                      ))}
-                    </div>
+                {/* Outcome - large touch buttons */}
+                <div style={{ marginBottom: 20 }}>
+                  <Label>Outcome *</Label>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                    {OUTCOMES.map((o) => (
+                      <button
+                        key={o}
+                        onClick={() => setForm({ ...form, outcome: o })}
+                        style={{
+                          padding: "14px 0",
+                          minHeight: 52,
+                          border: "2px solid",
+                          borderColor:
+                            form.outcome === o
+                              ? o === "Win"
+                                ? colors.success
+                                : o === "Loss"
+                                  ? colors.danger
+                                  : colors.warning
+                              : colors.border,
+                          borderRadius: 10,
+                          background:
+                            form.outcome === o
+                              ? o === "Win"
+                                ? colors.successBg
+                                : o === "Loss"
+                                  ? colors.dangerBg
+                                  : colors.warningBg
+                              : "transparent",
+                          color:
+                            form.outcome === o
+                              ? o === "Win"
+                                ? colors.success
+                                : o === "Loss"
+                                  ? colors.danger
+                                  : colors.warning
+                              : colors.textSecondary,
+                          fontSize: 14,
+                          cursor: "pointer",
+                          fontWeight: 600,
+                          transition: "all 0.15s",
+                          WebkitTapHighlightColor: "transparent",
+                        }}
+                      >
+                        {o}
+                      </button>
+                    ))}
                   </div>
+                </div>
+
+                {/* Pips and R */}
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
                   <div>
                     <Label>Pips</Label>
                     <Input
                       type="number"
+                      inputMode="decimal"
                       placeholder="e.g. 45"
                       value={form.pips}
                       onChange={(e) => setForm({ ...form, pips: e.target.value })}
@@ -474,6 +497,7 @@ export default function ForexJournal() {
                     <Label>R achieved</Label>
                     <Input
                       type="number"
+                      inputMode="decimal"
                       step="0.1"
                       placeholder="e.g. 2.5"
                       value={form.r}
@@ -482,59 +506,60 @@ export default function ForexJournal() {
                   </div>
                 </div>
 
-                {/* FVG + Second Sweep */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
-                  <div>
-                    <Label>FVG violated before delivery?</Label>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      {["Yes", "No"].map((v) => (
-                        <button
-                          key={v}
-                          onClick={() => setForm({ ...form, fvgViolated: v })}
-                          style={{
-                            flex: 1,
-                            padding: "10px 0",
-                            border: "2px solid",
-                            borderColor: form.fvgViolated === v ? colors.accent : colors.border,
-                            borderRadius: 8,
-                            background: form.fvgViolated === v ? `${colors.accent}15` : "transparent",
-                            color: form.fvgViolated === v ? colors.accentLight : colors.textSecondary,
-                            fontSize: 12,
-                            cursor: "pointer",
-                            fontWeight: 600,
-                            transition: "all 0.15s",
-                          }}
-                        >
-                          {v}
-                        </button>
-                      ))}
-                    </div>
+                {/* FVG + Second Sweep - larger buttons */}
+                <div style={{ marginBottom: 20 }}>
+                  <Label>FVG violated before delivery?</Label>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    {["Yes", "No"].map((v) => (
+                      <button
+                        key={v}
+                        onClick={() => setForm({ ...form, fvgViolated: v })}
+                        style={{
+                          padding: "14px 0",
+                          minHeight: 52,
+                          border: "2px solid",
+                          borderColor: form.fvgViolated === v ? colors.accent : colors.border,
+                          borderRadius: 10,
+                          background: form.fvgViolated === v ? `${colors.accent}15` : "transparent",
+                          color: form.fvgViolated === v ? colors.accentLight : colors.textSecondary,
+                          fontSize: 14,
+                          cursor: "pointer",
+                          fontWeight: 600,
+                          transition: "all 0.15s",
+                          WebkitTapHighlightColor: "transparent",
+                        }}
+                      >
+                        {v}
+                      </button>
+                    ))}
                   </div>
-                  <div>
-                    <Label>Second sweep missed?</Label>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      {["Yes", "No"].map((v) => (
-                        <button
-                          key={v}
-                          onClick={() => setForm({ ...form, secondSweepMissed: v })}
-                          style={{
-                            flex: 1,
-                            padding: "10px 0",
-                            border: "2px solid",
-                            borderColor: form.secondSweepMissed === v ? colors.accent : colors.border,
-                            borderRadius: 8,
-                            background: form.secondSweepMissed === v ? `${colors.accent}15` : "transparent",
-                            color: form.secondSweepMissed === v ? colors.accentLight : colors.textSecondary,
-                            fontSize: 12,
-                            cursor: "pointer",
-                            fontWeight: 600,
-                            transition: "all 0.15s",
-                          }}
-                        >
-                          {v}
-                        </button>
-                      ))}
-                    </div>
+                </div>
+
+                <div style={{ marginBottom: 20 }}>
+                  <Label>Second sweep missed?</Label>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    {["Yes", "No"].map((v) => (
+                      <button
+                        key={v}
+                        onClick={() => setForm({ ...form, secondSweepMissed: v })}
+                        style={{
+                          padding: "14px 0",
+                          minHeight: 52,
+                          border: "2px solid",
+                          borderColor: form.secondSweepMissed === v ? colors.accent : colors.border,
+                          borderRadius: 10,
+                          background: form.secondSweepMissed === v ? `${colors.accent}15` : "transparent",
+                          color: form.secondSweepMissed === v ? colors.accentLight : colors.textSecondary,
+                          fontSize: 14,
+                          cursor: "pointer",
+                          fontWeight: 600,
+                          transition: "all 0.15s",
+                          WebkitTapHighlightColor: "transparent",
+                        }}
+                      >
+                        {v}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
@@ -549,13 +574,13 @@ export default function ForexJournal() {
                       width: "100%",
                       background: colors.bgInput,
                       border: `2px solid ${colors.border}`,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       color: colors.textPrimary,
-                      padding: "12px 14px",
-                      fontSize: 13,
+                      padding: "14px 16px",
+                      fontSize: 16,
                       lineHeight: 1.6,
                       resize: "vertical",
-                      minHeight: 80,
+                      minHeight: 100,
                       outline: "none",
                       boxSizing: "border-box",
                       fontFamily: "inherit",
@@ -567,18 +592,20 @@ export default function ForexJournal() {
                   onClick={handlePostTradeSubmit}
                   style={{
                     width: "100%",
-                    padding: "16px",
+                    padding: "18px",
+                    minHeight: 56,
                     background: saved ? colors.success : `linear-gradient(135deg, ${colors.pending} 0%, #8957e5 100%)`,
                     border: "none",
-                    borderRadius: 10,
+                    borderRadius: 12,
                     color: "#fff",
-                    fontSize: 14,
-                    letterSpacing: 1.5,
+                    fontSize: 16,
+                    letterSpacing: 1,
                     textTransform: "uppercase",
                     cursor: "pointer",
                     fontWeight: 700,
                     transition: "all 0.3s",
                     boxShadow: saved ? "none" : `0 4px 14px ${colors.pending}40`,
+                    WebkitTapHighlightColor: "transparent",
                   }}
                 >
                   {saved ? "Trade Closed" : "Close Trade"}
@@ -588,54 +615,56 @@ export default function ForexJournal() {
               <>
                 <div
                   style={{
-                    fontSize: 13,
+                    fontSize: 12,
                     color: colors.cyan,
                     letterSpacing: 2,
                     textTransform: "uppercase",
-                    marginBottom: 8,
+                    marginBottom: 6,
                     fontWeight: 600,
                   }}
                 >
                   Pre-Trade Entry
                 </div>
-                <div style={{ fontSize: 12, color: colors.textMuted, marginBottom: 24 }}>
-                  Fill this in before you enter the trade. Come back after the trade closes to log your results.
+                <div style={{ fontSize: 13, color: colors.textMuted, marginBottom: 24, lineHeight: 1.5 }}>
+                  Fill this in before you enter. Come back after close to log results.
                 </div>
 
-                {/* Date / Pair / Session */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+                {/* Date / Pair / Session - stacked on mobile */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: 24 }}>
                   <div>
                     <Label>Date *</Label>
                     <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
                   </div>
-                  <div>
-                    <Label>Pair *</Label>
-                    <Select
-                      value={form.pair}
-                      onChange={(e) => setForm({ ...form, pair: e.target.value })}
-                      options={PAIRS}
-                      placeholder="Select"
-                    />
-                  </div>
-                  <div>
-                    <Label>Session *</Label>
-                    <Select
-                      value={form.session}
-                      onChange={(e) => setForm({ ...form, session: e.target.value })}
-                      options={SESSIONS}
-                      placeholder="Select"
-                    />
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div>
+                      <Label>Pair *</Label>
+                      <Select
+                        value={form.pair}
+                        onChange={(e) => setForm({ ...form, pair: e.target.value })}
+                        options={PAIRS}
+                        placeholder="Select"
+                      />
+                    </div>
+                    <div>
+                      <Label>Session *</Label>
+                      <Select
+                        value={form.session}
+                        onChange={(e) => setForm({ ...form, session: e.target.value })}
+                        options={SESSIONS}
+                        placeholder="Select"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Checklist */}
+                {/* Checklist - larger touch targets */}
                 <div style={{ marginBottom: 28 }}>
                   <Label>Entry Checklist</Label>
                   <div
                     style={{
                       background: colors.bgCard,
                       border: `1px solid ${colors.border}`,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       overflow: "hidden",
                     }}
                   >
@@ -651,43 +680,45 @@ export default function ForexJournal() {
                           display: "flex",
                           alignItems: "flex-start",
                           gap: 14,
-                          padding: "14px 16px",
+                          padding: "16px",
+                          minHeight: 60,
                           borderBottom: i < 9 ? `1px solid ${colors.borderLight}` : "none",
                           cursor: "pointer",
                           background: form.checklist[i] ? colors.successBg : "transparent",
                           transition: "background 0.15s",
+                          WebkitTapHighlightColor: "transparent",
                         }}
                       >
                         <div
                           style={{
-                            width: 20,
-                            height: 20,
-                            borderRadius: 5,
+                            width: 26,
+                            height: 26,
+                            borderRadius: 6,
                             border: form.checklist[i] ? "none" : `2px solid ${colors.textMuted}`,
                             background: form.checklist[i] ? colors.success : "transparent",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
                             flexShrink: 0,
-                            marginTop: 1,
                             transition: "all 0.15s",
                           }}
                         >
-                          {form.checklist[i] && <span style={{ color: "#fff", fontSize: 12, fontWeight: 700 }}>&#10003;</span>}
+                          {form.checklist[i] && <span style={{ color: "#fff", fontSize: 14, fontWeight: 700 }}>&#10003;</span>}
                         </div>
                         <div
                           style={{
-                            fontSize: 13,
+                            fontSize: 14,
                             color: form.checklist[i] ? colors.success : colors.textSecondary,
                             lineHeight: 1.5,
                             fontWeight: form.checklist[i] ? 500 : 400,
+                            paddingTop: 2,
                           }}
                         >
                           <span
                             style={{
                               color: form.checklist[i] ? colors.success : colors.textMuted,
                               marginRight: 8,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 700,
                             }}
                           >
@@ -700,8 +731,8 @@ export default function ForexJournal() {
                   </div>
                   <div
                     style={{
-                      marginTop: 10,
-                      fontSize: 13,
+                      marginTop: 12,
+                      fontSize: 14,
                       color: form.checklist.every(Boolean) ? colors.success : colors.orange,
                       fontWeight: 600,
                     }}
@@ -715,18 +746,20 @@ export default function ForexJournal() {
                   onClick={handlePreTradeSubmit}
                   style={{
                     width: "100%",
-                    padding: "16px",
+                    padding: "18px",
+                    minHeight: 56,
                     background: saved ? colors.success : `linear-gradient(135deg, ${colors.accent} 0%, ${colors.accentDark} 100%)`,
                     border: "none",
-                    borderRadius: 10,
+                    borderRadius: 12,
                     color: "#fff",
-                    fontSize: 14,
-                    letterSpacing: 1.5,
+                    fontSize: 16,
+                    letterSpacing: 1,
                     textTransform: "uppercase",
                     cursor: "pointer",
                     fontWeight: 700,
                     transition: "all 0.3s",
                     boxShadow: saved ? "none" : `0 4px 14px ${colors.accent}40`,
+                    WebkitTapHighlightColor: "transparent",
                   }}
                 >
                   {saved ? "Saved" : "Log Pre-Trade"}
@@ -744,18 +777,25 @@ export default function ForexJournal() {
               <>
                 <div
                   style={{
-                    fontSize: 13,
+                    fontSize: 12,
                     color: colors.pending,
                     letterSpacing: 2,
                     textTransform: "uppercase",
-                    marginBottom: 16,
+                    marginBottom: 14,
                     fontWeight: 600,
                     display: "flex",
                     alignItems: "center",
                     gap: 10,
                   }}
                 >
-                  <span style={{ width: 8, height: 8, borderRadius: "50%", background: colors.pending, animation: "pulse 2s infinite" }} />
+                  <span 
+                    style={{ 
+                      width: 8, 
+                      height: 8, 
+                      borderRadius: "50%", 
+                      background: colors.pending,
+                    }} 
+                  />
                   Pending Trades
                 </div>
                 {pendingTrades.map((t) => {
@@ -766,7 +806,7 @@ export default function ForexJournal() {
                       style={{
                         background: colors.pendingBg,
                         border: `1px solid ${colors.pending}40`,
-                        borderRadius: 12,
+                        borderRadius: 14,
                         marginBottom: 12,
                         overflow: "hidden",
                       }}
@@ -776,10 +816,11 @@ export default function ForexJournal() {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "space-between",
-                          padding: "16px 18px",
+                          padding: "16px",
+                          gap: 12,
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
                           <div
                             style={{
                               width: 10,
@@ -787,72 +828,72 @@ export default function ForexJournal() {
                               borderRadius: "50%",
                               background: colors.pending,
                               boxShadow: `0 0 8px ${colors.pending}60`,
+                              flexShrink: 0,
                             }}
                           />
-                          <div>
-                            <div style={{ fontSize: 15, color: colors.textPrimary, fontWeight: 600 }}>
-                              {t.pair} <span style={{ color: colors.textSecondary, fontSize: 13, fontWeight: 400 }}>- {t.session}</span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: 16, color: colors.textPrimary, fontWeight: 600 }}>
+                              {t.pair}
                             </div>
-                            <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 3 }}>{t.date}</div>
+                            <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>
+                              {t.session} - {t.date}
+                            </div>
                           </div>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <div style={{ textAlign: "right" }}>
-                            <div style={{ fontSize: 12, color: colors.pending, fontWeight: 600 }}>Awaiting result</div>
-                            <div
-                              style={{
-                                fontSize: 11,
-                                color: allFollowed ? colors.success : colors.orange,
-                                marginTop: 3,
-                                fontWeight: 500,
-                              }}
-                            >
-                              {allFollowed ? "Rules followed" : `${t.checklist.filter(Boolean).length}/10 steps`}
-                            </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+                          <div
+                            style={{
+                              fontSize: 11,
+                              color: allFollowed ? colors.success : colors.orange,
+                              fontWeight: 500,
+                            }}
+                          >
+                            {t.checklist.filter(Boolean).length}/10
                           </div>
                           <button
                             onClick={() => startPostTradeEdit(t)}
                             style={{
-                              padding: "8px 14px",
+                              padding: "12px 16px",
+                              minHeight: 44,
                               background: colors.pending,
                               border: "none",
-                              borderRadius: 6,
+                              borderRadius: 8,
                               color: "#fff",
-                              fontSize: 11,
+                              fontSize: 13,
                               cursor: "pointer",
                               fontWeight: 600,
-                              letterSpacing: 0.5,
+                              WebkitTapHighlightColor: "transparent",
                             }}
                           >
-                            Close Trade
+                            Close
                           </button>
                         </div>
                       </div>
                     </div>
                   );
                 })}
-                <div style={{ height: 24 }} />
+                <div style={{ height: 20 }} />
               </>
             )}
 
             {/* Completed Trades Section */}
             <div
               style={{
-                fontSize: 13,
+                fontSize: 12,
                 color: colors.cyan,
                 letterSpacing: 2,
                 textTransform: "uppercase",
-                marginBottom: 16,
+                marginBottom: 14,
                 fontWeight: 600,
               }}
             >
               Completed Trades
             </div>
             {completedTrades.length === 0 && (
-              <div style={{ textAlign: "center", color: colors.textMuted, padding: "60px 0", fontSize: 14 }}>
+              <div style={{ textAlign: "center", color: colors.textMuted, padding: "50px 20px", fontSize: 14 }}>
                 No completed trades yet.
                 <br />
-                <span style={{ fontSize: 12, color: colors.textSecondary }}>{"Log a pre-trade entry and close it after the trade finishes."}</span>
+                <span style={{ fontSize: 13, color: colors.textSecondary }}>{"Log a pre-trade entry and close it after."}</span>
               </div>
             )}
             {completedTrades.map((t) => {
@@ -864,7 +905,7 @@ export default function ForexJournal() {
                   style={{
                     background: colors.bgCard,
                     border: `1px solid ${colors.border}`,
-                    borderRadius: 12,
+                    borderRadius: 14,
                     marginBottom: 12,
                     overflow: "hidden",
                     transition: "border-color 0.2s",
@@ -876,11 +917,13 @@ export default function ForexJournal() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      padding: "16px 18px",
+                      padding: "16px",
                       cursor: "pointer",
+                      minHeight: 72,
+                      WebkitTapHighlightColor: "transparent",
                     }}
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <div
                         style={{
                           width: 10,
@@ -892,17 +935,19 @@ export default function ForexJournal() {
                         }}
                       />
                       <div>
-                        <div style={{ fontSize: 15, color: colors.textPrimary, fontWeight: 600 }}>
-                          {t.pair} <span style={{ color: colors.textSecondary, fontSize: 13, fontWeight: 400 }}>- {t.session}</span>
+                        <div style={{ fontSize: 16, color: colors.textPrimary, fontWeight: 600 }}>
+                          {t.pair}
                         </div>
-                        <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 3 }}>{t.date}</div>
+                        <div style={{ fontSize: 12, color: colors.textMuted, marginTop: 2 }}>
+                          {t.session} - {t.date}
+                        </div>
                       </div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <div style={{ textAlign: "right" }}>
                         <div
                           style={{
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: 700,
                             color:
                               t.outcome === "Win"
@@ -912,27 +957,27 @@ export default function ForexJournal() {
                                   : colors.warning,
                           }}
                         >
-                          {t.outcome} {t.r ? `- ${t.r}R` : ""}
+                          {t.outcome} {t.r ? `${t.r}R` : ""}
                         </div>
                         <div
                           style={{
                             fontSize: 11,
                             color: allFollowed ? colors.success : colors.orange,
-                            marginTop: 3,
+                            marginTop: 2,
                             fontWeight: 500,
                           }}
                         >
-                          {allFollowed ? "Rules followed" : `${t.checklist.filter(Boolean).length}/10 steps`}
+                          {allFollowed ? "Rules OK" : `${t.checklist.filter(Boolean).length}/10`}
                         </div>
                       </div>
-                      <div style={{ color: colors.textMuted, fontSize: 12 }}>{isExpanded ? "▲" : "▼"}</div>
+                      <div style={{ color: colors.textMuted, fontSize: 12, padding: "8px" }}>{isExpanded ? "▲" : "▼"}</div>
                     </div>
                   </div>
                   {isExpanded && (
-                    <div style={{ borderTop: `1px solid ${colors.borderLight}`, padding: "18px" }}>
+                    <div style={{ borderTop: `1px solid ${colors.borderLight}`, padding: "16px" }}>
                       <div
                         style={{
-                          fontSize: 11,
+                          fontSize: 10,
                           color: colors.cyan,
                           marginBottom: 14,
                           letterSpacing: 2,
@@ -943,11 +988,11 @@ export default function ForexJournal() {
                         Checklist
                       </div>
                       {CHECKLIST_STEPS.map((step, i) => (
-                        <div key={i} style={{ display: "flex", gap: 10, marginBottom: 8, alignItems: "flex-start" }}>
+                        <div key={i} style={{ display: "flex", gap: 10, marginBottom: 10, alignItems: "flex-start" }}>
                           <span
                             style={{
                               color: t.checklist[i] ? colors.success : colors.danger,
-                              fontSize: 13,
+                              fontSize: 14,
                               flexShrink: 0,
                               marginTop: 1,
                               fontWeight: 700,
@@ -957,7 +1002,7 @@ export default function ForexJournal() {
                           </span>
                           <span
                             style={{
-                              fontSize: 12,
+                              fontSize: 13,
                               color: t.checklist[i] ? colors.textSecondary : colors.textMuted,
                               lineHeight: 1.5,
                             }}
@@ -975,13 +1020,13 @@ export default function ForexJournal() {
                         <div
                           style={{
                             marginTop: 14,
-                            fontSize: 13,
+                            fontSize: 14,
                             color: colors.textSecondary,
                             fontStyle: "italic",
                             lineHeight: 1.6,
-                            padding: "12px 14px",
+                            padding: "14px 16px",
                             background: colors.bgDark,
-                            borderRadius: 8,
+                            borderRadius: 10,
                             borderLeft: `3px solid ${colors.accent}`,
                           }}
                         >
@@ -992,16 +1037,18 @@ export default function ForexJournal() {
                         onClick={() => deleteTrade(t.id)}
                         style={{
                           marginTop: 18,
-                          padding: "10px 18px",
+                          padding: "14px 20px",
+                          minHeight: 48,
                           background: "transparent",
                           border: `2px solid ${colors.dangerBorder}`,
-                          borderRadius: 8,
+                          borderRadius: 10,
                           color: colors.danger,
-                          fontSize: 12,
+                          fontSize: 14,
                           cursor: "pointer",
-                          letterSpacing: 1,
+                          letterSpacing: 0.5,
                           fontWeight: 600,
                           transition: "all 0.15s",
+                          WebkitTapHighlightColor: "transparent",
                         }}
                       >
                         Delete trade
@@ -1019,18 +1066,18 @@ export default function ForexJournal() {
           <div>
             <div
               style={{
-                fontSize: 13,
+                fontSize: 12,
                 color: colors.cyan,
                 letterSpacing: 2,
                 textTransform: "uppercase",
-                marginBottom: 24,
+                marginBottom: 20,
                 fontWeight: 600,
               }}
             >
               Weekly Stats
             </div>
             {weekKeys.length === 0 && (
-              <div style={{ textAlign: "center", color: colors.textMuted, padding: "60px 0", fontSize: 14 }}>
+              <div style={{ textAlign: "center", color: colors.textMuted, padding: "50px 20px", fontSize: 14 }}>
                 No completed trades yet. Stats will appear here once you close some trades.
               </div>
             )}
@@ -1042,24 +1089,24 @@ export default function ForexJournal() {
                   style={{
                     background: colors.bgCard,
                     border: `1px solid ${colors.border}`,
-                    borderRadius: 12,
+                    borderRadius: 14,
                     marginBottom: 16,
-                    padding: "22px",
+                    padding: "20px",
                   }}
                 >
                   <div
                     style={{
-                      fontSize: 13,
+                      fontSize: 14,
                       color: colors.accentLight,
-                      letterSpacing: 2,
+                      letterSpacing: 1,
                       textTransform: "uppercase",
-                      marginBottom: 18,
+                      marginBottom: 16,
                       fontWeight: 700,
                     }}
                   >
                     Week of {key}
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 18 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
                     <Stat label="Trades" value={s.total} />
                     <Stat label="Wins" value={s.wins} color={colors.success} />
                     <Stat label="Losses" value={s.losses} color={colors.danger} />
@@ -1067,14 +1114,14 @@ export default function ForexJournal() {
                   <div
                     style={{
                       background: colors.bgDark,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       padding: "16px",
                       border: `1px solid ${colors.borderLight}`,
                     }}
                   >
                     <div
                       style={{
-                        fontSize: 11,
+                        fontSize: 10,
                         color: colors.cyan,
                         letterSpacing: 2,
                         textTransform: "uppercase",
@@ -1128,14 +1175,15 @@ function Input({ ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
         width: "100%",
         background: colors.bgInput,
         border: `2px solid ${colors.border}`,
-        borderRadius: 8,
+        borderRadius: 10,
         color: colors.textPrimary,
-        padding: "10px 12px",
-        fontSize: 13,
+        padding: "14px 16px",
+        fontSize: 16,
         outline: "none",
         boxSizing: "border-box",
         fontFamily: "inherit",
         transition: "border-color 0.15s",
+        minHeight: 52,
       }}
     />
   );
@@ -1160,15 +1208,16 @@ function Select({
         width: "100%",
         background: colors.bgInput,
         border: `2px solid ${colors.border}`,
-        borderRadius: 8,
+        borderRadius: 10,
         color: value ? colors.textPrimary : colors.textMuted,
-        padding: "10px 12px",
-        fontSize: 13,
+        padding: "14px 16px",
+        fontSize: 16,
         outline: "none",
         boxSizing: "border-box",
         fontFamily: "inherit",
         cursor: "pointer",
         transition: "border-color 0.15s",
+        minHeight: 52,
       }}
     >
       <option value="">{placeholder}</option>
@@ -1183,10 +1232,10 @@ function Select({
 
 function Stat({ label, value, color }: { label: string; value: string | number; color?: string }) {
   return (
-    <div style={{ background: colors.bgDark, borderRadius: 8, padding: "12px 14px", border: `1px solid ${colors.borderLight}` }}>
+    <div style={{ background: colors.bgDark, borderRadius: 10, padding: "12px 14px", border: `1px solid ${colors.borderLight}` }}>
       <div
         style={{
-          fontSize: 10,
+          fontSize: 9,
           color: colors.textMuted,
           letterSpacing: 1.5,
           textTransform: "uppercase",
@@ -1196,7 +1245,7 @@ function Stat({ label, value, color }: { label: string; value: string | number; 
       >
         {label}
       </div>
-      <div style={{ fontSize: 20, color: color || colors.textPrimary, fontWeight: 700 }}>{value}</div>
+      <div style={{ fontSize: 18, color: color || colors.textPrimary, fontWeight: 700 }}>{value}</div>
     </div>
   );
 }
@@ -1214,10 +1263,10 @@ function WinRateRow({
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-      <div style={{ fontSize: 13, color: color || colors.textSecondary, fontWeight: 500 }}>
+      <div style={{ fontSize: 14, color: color || colors.textSecondary, fontWeight: 500 }}>
         {label} <span style={{ color: colors.textMuted }}>({count})</span>
       </div>
-      <div style={{ fontSize: 15, color: color || colors.textPrimary, fontWeight: 700 }}>{value !== null ? `${value}%` : "—"}</div>
+      <div style={{ fontSize: 16, color: color || colors.textPrimary, fontWeight: 700 }}>{value !== null ? `${value}%` : "—"}</div>
     </div>
   );
 }
